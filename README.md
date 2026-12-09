@@ -81,6 +81,11 @@ Note: many rows are labelled "Unclear" rather than "Success" — this is only th
 `make` built all demos; `./test` (Demo #1) read its target string from its **own address space** — confirming the transient-read + Flush+Reload primitive works, but, per the IAIK README, this demo does **not** break any isolation. The kernel-boundary Meltdown is **not reproducible** here (see checker below).
 *(screenshot: `./test` output showing Expect == Got)*
 
+### KASLR-break attempt
+The IAIK `kaslr` demo — which uses the Meltdown primitive to defeat Kernel Address Space Layout Randomization by scanning the kernel direct-map for the kernel base — was also run (`sudo taskset 0x1 ./kaslr`). On a vulnerable CPU this finds the base in seconds; here it ran for **over 10 minutes without converging**, cycling through candidate addresses (e.g. `0xffff88a100000000`) and never confirming the base, until it was interrupted. Same conclusion as above: the in-silicon fix (`RDCL_NO`) + KPTI that block the cross-privilege read also deny `kaslr` the leak it needs, so **KASLR could not be broken** on this hardware.
+
+*(screenshot: `kaslr` spinner probing the direct-map region, interrupted after >10 min)*
+
 ### Checker summary — mitigations ON vs OFF
 
 | CVE | Mitigations **ON** | Mitigations **OFF** |
